@@ -1,0 +1,15 @@
+name: run-checks
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p logs && python3 check_ws.py > logs/run.log && cat logs/run.log && sha256sum README.md REPORT.md THREAT_MODEL.md INDEX.md check_ws.py logs/run.log > MANIFEST.sha256 && cat MANIFEST.sha256
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add logs/run.log MANIFEST.sha256
+          git diff --cached --quiet || (git commit -m "Add run log and manifest" && git push)
